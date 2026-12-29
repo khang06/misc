@@ -76,7 +76,9 @@ def forward_request(method, path, headers, body):
     finally:
         dns.close()
 
-    conn = DirectHTTPSConnection(UPSTREAM, address, port=55668, timeout=30)
+    # for some reason, sonx-fp needs the Fios BHR CA
+    context = ssl.create_default_context(cafile=Path(__file__).with_name("fios_ca.crt"))
+    conn = DirectHTTPSConnection(UPSTREAM, address, port=55668, context=context, timeout=30)
     try:
         conn.putrequest(method, path, skip_accept_encoding=True)
         for name, value in forward_headers(headers):
